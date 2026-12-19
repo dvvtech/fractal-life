@@ -649,6 +649,12 @@ void main() {
     return b;
   });
 
+  function setIcon(btn, key) {
+    if (btn.dataset.icon === key) return;
+    btn.dataset.icon = key;
+    btn.innerHTML = ICONS[key];
+  }
+
   function applyState() {
     const day = theme === 'day';
     if (renderer) renderer.options = { speed: SPEEDS[speedIdx], paused, theme };
@@ -659,7 +665,7 @@ void main() {
 
     hdr.className = 'pointer-events-none absolute left-6 top-6 transition-opacity duration-1000 sm:left-10 sm:top-9 ' + (day ? 'opacity-0' : 'opacity-100');
 
-    const barVisible = !day && controlsVisible;
+    const barVisible = controlsVisible;
     barWrap.className = 'absolute inset-x-0 bottom-6 flex justify-center px-4 transition-all duration-700 sm:bottom-9 ' +
       (barVisible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0');
     barWrap.style.display = webglFailed ? 'none' : '';
@@ -675,17 +681,17 @@ void main() {
     const playLabel = paused ? 'Продолжить (пробел)' : 'Пауза (пробел)';
     btnPlay.setAttribute('aria-label', playLabel);
     btnPlay.title = playLabel;
-    btnPlay.innerHTML = paused ? ICONS.play : ICONS.pause;
+    setIcon(btnPlay, paused ? 'play' : 'pause');
 
     const themeLabel = day ? 'Ночная тема (T)' : 'Дневная тема (T)';
     btnTheme.setAttribute('aria-label', themeLabel);
     btnTheme.title = themeLabel;
-    btnTheme.innerHTML = day ? ICONS.moon : ICONS.sun;
+    setIcon(btnTheme, day ? 'moon' : 'sun');
 
     const fsLabel = isFullscreen ? 'Выйти из полноэкранного режима (F)' : 'Во весь экран (F)';
     btnFs.setAttribute('aria-label', fsLabel);
     btnFs.title = fsLabel;
-    btnFs.innerHTML = isFullscreen ? ICONS.minimize : ICONS.maximize;
+    setIcon(btnFs, isFullscreen ? 'minimize' : 'maximize');
 
     speedButtons.forEach((b, idx) => {
       const on = idx === speedIdx;
