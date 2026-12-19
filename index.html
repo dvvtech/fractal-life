@@ -615,6 +615,7 @@ void main() {
   // ---------- UI и управление ----------
   const SPEEDS = [0.25, 0.5, 1, 1.5, 2.5];
   const IDLE_MS = 3200;
+  const CONTROLS_IDLE_MS = 7000;
 
   const stage = document.getElementById('stage');
   const canvas = document.getElementById('fractal-canvas');
@@ -635,6 +636,8 @@ void main() {
   let webglFailed = false;
   let renderer = null;
   let idleTimer = 0;
+  let controlsVisible = true;
+  let controlsTimer = 0;
 
   // Кнопки скорости
   const speedButtons = SPEEDS.map((val, idx) => {
@@ -656,8 +659,9 @@ void main() {
 
     hdr.className = 'pointer-events-none absolute left-6 top-6 transition-opacity duration-1000 sm:left-10 sm:top-9 ' + (day ? 'opacity-0' : 'opacity-100');
 
+    const barVisible = !day && controlsVisible;
     barWrap.className = 'absolute inset-x-0 bottom-6 flex justify-center px-4 transition-all duration-700 sm:bottom-9 ' +
-      (day ? 'pointer-events-none translate-y-3 opacity-0' : 'translate-y-0 opacity-100');
+      (barVisible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0');
     barWrap.style.display = webglFailed ? 'none' : '';
 
     bar.className = 'fractal-ui flex items-center gap-1 rounded-full border px-2 py-1.5 shadow-2xl backdrop-blur-xl ' +
@@ -700,6 +704,19 @@ void main() {
     applyState();
   }
 
+  function hideControls() {
+    if (!controlsVisible) return;
+    controlsVisible = false;
+    applyState();
+  }
+
+  function showControls() {
+    controlsVisible = true;
+    window.clearTimeout(controlsTimer);
+    controlsTimer = window.setTimeout(hideControls, CONTROLS_IDLE_MS);
+    applyState();
+  }
+
   function toggleFullscreen() {
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen?.();
@@ -718,7 +735,8 @@ void main() {
       );
     }
   });
-  window.addEventListener('pointerdown', wake);
+  window.addEventListener('pointerdown', () => { showControls(); wake(); });
+  barWrap.addEventListener('focusin', showControls);
   document.documentElement.addEventListener('pointerleave', () => { if (renderer) renderer.setPointer(0, 0); });
   document.addEventListener('fullscreenchange', () => { isFullscreen = !!document.fullscreenElement; applyState(); });
 
@@ -752,6 +770,13 @@ void main() {
     applyState();
   }
   wake();
+  showControls();
+
+  // Надпись в шапке плавно исчезает через 7 секунд
+  window.setTimeout(() => {
+    hdr.style.opacity = '0';
+    hdr.setAttribute('aria-hidden', 'true');
+  }, 7000);
 })();
 </script>
 </body>
